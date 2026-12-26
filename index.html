@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>00406A 複利再投入資產模擬器 (數值輸入版)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #10b981;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+      border: 1px solid var(--border-light);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      color: #0f172a;
+    }
+    .subtitle {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .note-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .input-group label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-wrapper:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .input-wrapper input {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: transparent;
+    }
+    .input-unit {
+      padding: 0 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      border-left: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    .input-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .summary-box.simple {
+      border-left: 4px solid var(--secondary);
+    }
+    .summary-box.compound {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      border-left: 4px solid var(--primary);
+    }
+    .summary-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .summary-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .summary-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .chart-wrapper {
+      position: relative;
+      height: 360px;
+      margin-bottom: 12px;
+    }
+    .footer-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 12px;
+      border-top: 1px solid var(--border-light);
+      padding-top: 12px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+    .table-container {
+      max-height: 440px;
+      overflow-y: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-light);
+    }
+    th:first-child, td:first-child {
+      text-align: center;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover {
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>00406A 複利再投入資產模擬（空格輸入版）</h1>
+      <p class="subtitle">直接於下方空格輸入數值，即時計算單利與月複利成長曲線</p>
+      <div class="note-badge">💡 單位說明：M ＝ 百萬（例如 1.5M ＝ 1,500,000 元 / 150 萬）</div>
+
+      <div class="inputs-grid">
+        <div class="input-group">
+          <label for="lots">1. 股票張數</label>
+          <div class="input-wrapper">
+            <input type="number" id="lots" min="1" max="2500" step="1" value="252" />
+            <span class="input-unit">張</span>
+          </div>
+          <span class="input-hint">建議範圍：1 ～ 2,500 張</span>
+        </div>
+
+        <div class="input-group">
+          <label for="price">2. 股價</label>
+          <div class="input-wrapper">
+            <input type="number" id="price" min="5" max="45" step="0.01" value="6.10" />
+            <span class="input-unit">元</span>
+          </div>
+          <span class="input-hint">範圍：5.00 ～ 45.00（可輸小數點兩位）</span>
+        </div>
+
+        <div class="input-group">
+          <label for="dividend">3. 月配預估</label>
+          <div class="input-wrapper">
+            <input type="number" id="dividend" min="80" max="200" step="1" value="138" />
+            <span class="input-unit">元/張</span>
+          </div>
+          <span class="input-hint">建議範圍：80 ～ 200 元/張</span>
+        </div>
+
+        <div class="input-group">
+          <label for="years">4. 滾存年限</label>
+          <div class="input-wrapper">
+            <input type="number" id="years" min="1" max="50" step="1" value="5" />
+            <span class="input-unit">年</span>
+          </div>
+          <span class="input-hint">建議範圍：1 ～ 50 年</span>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box simple">
+          <div class="summary-label">1. 單利（領息不投入）</div>
+          <div class="summary-value" id="sum-simple">NT$0</div>
+          <div class="summary-sub" id="sum-simple-m">0.00 M（百萬）</div>
+        </div>
+        <div class="summary-box compound">
+          <div class="summary-label">2. 複利（配息再投入）</div>
+          <div class="summary-value" id="sum-compound">NT$0</div>
+          <div class="summary-sub" id="sum-compound-m">0.00 M（百萬）</div>
+        </div>
+      </div>
+
+      <div class="chart-wrapper">
+        <canvas id="simChart"></canvas>
+      </div>
+
+      <div class="footer-note" id="dynamic-note">
+        * 每張成本 = 股價 × 1,000 元；單利為領息不投入，複利為配息全數按月再投入。圖表單位 M 代表百萬（1M = 1,000,000 元）。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>逐年資產成長明細表</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>經過年數</th>
+              <th>預估張數 (複利)</th>
+              <th>1. 單利總額</th>
+              <th>2. 複利總額</th>
+              <th>複利 (M = 百萬)</th>
+            </tr>
+          </thead>
+          <tbody id="detail-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lotsInput = document.getElementById('lots');
+    const priceInput = document.getElementById('price');
+    const dividendInput = document.getElementById('dividend');
+    const yearsInput = document.getElementById('years');
+
+    const sumSimple = document.getElementById('sum-simple');
+    const sumSimpleM = document.getElementById('sum-simple-m');
+    const sumCompound = document.getElementById('sum-compound');
+    const sumCompoundM = document.getElementById('sum-compound-m');
+    const dynamicNote = document.getElementById('dynamic-note');
+    const tbody = document.getElementById('detail-tbody');
+
+    function fmtCurrency(num) {
+      return 'NT$' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function fmtMillion(num) {
+      return (num / 1000000).toFixed(2) + ' M（百萬）';
+    }
+
+    const ctx = document.getElementById('simChart').getContext('2d');
+    const simChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: '1. 單利 (領息不投入)',
+            data: [],
+            borderColor: '#10b981',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            fill: false,
+            tension: 0.1,
+            pointRadius: 3
+          },
+          {
+            label: '2. 複利 (配息再投入)',
+            data: [],
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.25,
+            pointRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const v = context.parsed.y;
+                return `${context.dataset.label}: ${fmtCurrency(v)} (${(v/1000000).toFixed(2)} M 百萬)`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            ticks: {
+              callback: function(value) {
+                if (value >= 1000000) {
+                  return (value / 1000000).toFixed(1) + 'M (百萬)';
+                }
+                return (value / 1000).toFixed(0) + 'K';
+              }
+            }
+          }
+        }
+      }
+    });
+
+    function update() {
+      const lots = Math.max(0, parseFloat(lotsInput.value) || 0);
+      const price = Math.max(0.01, parseFloat(priceInput.value) || 0.01);
+      const dividend = Math.max(0, parseFloat(dividendInput.value) || 0);
+      const years = Math.min(100, Math.max(1, parseInt(yearsInput.value, 10) || 1));
+
+      const costPerLot = price * 1000;
+      const initialPrincipal = lots * costPerLot;
+      const monthlyRate = dividend / costPerLot;
+      const annualYield = (monthlyRate * 12) * 100;
+
+      const labels = [];
+      const simpleData = [];
+      const compoundData = [];
+      let rowsHtml = '';
+
+      for (let t = 0; t <= years; t++) {
+        const simp = initialPrincipal + (lots * dividend * 12 * t);
+        const comp = initialPrincipal * Math.pow(1 + monthlyRate, t * 12);
+        const compLots = comp / costPerLot;
+
+        labels.push(t === 0 ? '起始' : `第 ${t} 年`);
+        simpleData.push(simp);
+        compoundData.push(comp);
+
+        rowsHtml += `<tr>
+          <td>${t === 0 ? '起始 (第 0 年)' : '第 ' + t + ' 年'}</td>
+          <td>${compLots.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 張</td>
+          <td>${fmtCurrency(simp)}</td>
+          <td>${fmtCurrency(comp)}</td>
+          <td>${(comp / 1000000).toFixed(2)} M</td>
+        </tr>`;
+      }
+
+      tbody.innerHTML = rowsHtml;
+
+      const finalSimp = simpleData[simpleData.length - 1];
+      const finalComp = compoundData[compoundData.length - 1];
+
+      sumSimple.textContent = fmtCurrency(finalSimp);
+      sumSimpleM.textContent = fmtMillion(finalSimp);
+      sumCompound.textContent = fmtCurrency(finalComp);
+      sumCompoundM.textContent = fmtMillion(finalComp);
+
+      dynamicNote.innerHTML = `* 目前初始本金：<strong>${fmtCurrency(initialPrincipal)}</strong>（${lots.toLocaleString()} 張 × ${price.toFixed(2)} 元），換算年化殖利率約 <strong>${annualYield.toFixed(2)}%</strong>。<br/>* 單位換算：<strong>M 代表百萬（Million），即 1M = 1,000,000 元（100 萬元）</strong>。`;
+
+      simChart.data.labels = labels;
+      simChart.data.datasets[0].data = simpleData;
+      simChart.data.datasets[1].data = compoundData;
+      simChart.update();
+    }
+
+    lotsInput.addEventListener('input', update);
+    priceInput.addEventListener('input', update);
+    dividendInput.addEventListener('input', update);
+    yearsInput.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
